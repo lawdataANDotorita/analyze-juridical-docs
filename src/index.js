@@ -11,15 +11,17 @@ export default {
 
             var oInput = await request.json();
 
-            var sModel = !!oInput.model ? oInput.model : 'gpt-4o-mini';
+            var sModel = !!oInput.model ? oInput.model : 'gpt-6-luna';
+            // gpt-5 / gpt-6 models reason by default; temperature 0 is only accepted with reasoning_effort "none"
+            var oReasoning = /^gpt-[56]/.test(sModel) ? { reasoning_effort: "none" } : {};
             var oMessages = !!oInput.messages ? oInput.messages : oInput;
 
             const chatCompletion = await openai.chat.completions.create({
                 model: sModel,
+                ...oReasoning,
                 messages: oMessages,
                 temperature: 0,
-                max_tokens: 2048,
-                top_p: 1,
+                max_completion_tokens: 2048,
                 presence_penalty: 0,
                 frequency_penalty: 0
             })
